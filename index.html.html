@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akash Karri — AI Engineer, LLM Security &amp; Systems Architect</title>
+  <meta name="description" content="Interactive 3D portfolio and resume of Akash Karri — Artificial Intelligence, LLM Security, SOC Operations, Cloud Systems &amp; Firmware Reverse Engineering." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { --gx: 50%; --gy: 50%; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Animated Aurora Backdrop */
+    .aurora-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.24;
+      animation: float-orb 14s ease-in-out infinite alternate;
+    }
+    html:not(.dark) .aurora-orb { opacity: 0.14; }
+    .orb-1 { width: 420px; height: 420px; background: #06b6d4; top: -120px; left: -100px; }
+    .orb-2 { width: 460px; height: 460px; background: #7c3aed; top: 28%; right: -140px; animation-delay: -5s; }
+    .orb-3 { width: 380px; height: 380px; background: #10b981; bottom: -120px; left: 25%; animation-delay: -9s; }
+    @keyframes float-orb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 30px) scale(1.12); }
+    }
+
+    /* Cyber Grid Overlay */
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    /* Glass + 3D Tilt + Spotlight Card */
+    .neo-card {
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.25s ease;
+    }
+    .neo-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(480px circle at var(--gx) var(--gy), rgba(34, 211, 238, 0.16), rgba(124, 58, 237, 0.06) 40%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .neo-card:hover::before { opacity: 1; }
+
+    /* Shimmer Gradient Name */
+    .hero-gradient {
+      background: linear-gradient(110deg, #22d3ee 0%, #a78bfa 35%, #34d399 70%, #22d3ee 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer-text 6s linear infinite;
+    }
+    html:not(.dark) .hero-gradient {
+      background: linear-gradient(110deg, #0284c7 0%, #6d28d9 40%, #059669 75%, #0284c7 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    @keyframes shimmer-text {
+      to { background-position: 220% center; }
+    }
+
+    /* Animated Pipeline Pulse */
+    .flow-line {
+      position: relative;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.25), rgba(167, 139, 250, 0.5), rgba(52, 211, 153, 0.25));
+      overflow: hidden;
+    }
+    .flow-line::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -40%;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, #22d3ee, #ffffff, transparent);
+      animation: pulse-flow 2s linear infinite;
+    }
+    @keyframes pulse-flow {
+      0% { left: -40%; }
+      100% { left: 100%; }
+    }
+
+    /* Scroll Progress */
+    #scroll-progress {
+      position: fixed;
+      top: 0; left: 0; height: 3px; width: 0%; z-index: 70;
+      background: linear-gradient(90deg, #06b6d4, #8b5cf6, #10b981);
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.7);
+    }
+
+    /* Three.js Canvas */
+    #three-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Cursor Blink */
+    .blink-caret {
+      display: inline-block; width: 9px; height: 1.05em;
+      background: #22d3ee; vertical-align: text-bottom;
+      animation: blink 1s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Print ATS Styles */
+    @media print {
+      #scroll-progress, #three-bg, .aurora-orb, #top-nav, #terminal-modal, #project-modal, #ai-chat-launcher, #ai-chat-drawer, #toast, .no-print {
+        display: none !important;
+      }
+      body { background: #fff !important; color: #0f172a !important; }
+      .neo-card { border: 1px solid #cbd5e1 !important; background: #fff !important; box-shadow: none !important; break-inside: avoid; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#040711] dark:text-slate-100 antialiased selection:bg-cyan-500/30 cyber-grid">
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <div class="aurora-orb orb-1" aria-hidden="true"></div>
+  <div class="aurora-orb orb-2" aria-hidden="true"></div>
+  <div class="aurora-orb orb-3" aria-hidden="true"></div>
+
+  <!-- Floating Glass Header -->
+  <header id="top-nav" class="sticky top-0 z-50 border-b border-slate-200/70 dark:border-white/10 bg-white/75 dark:bg-[#040711]/75 backdrop-blur-2xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#hero" class="flex items-center gap-2.5 group">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-emerald-400 p-[1.5px] shadow-lg shadow-cyan-500/25">
+          <span class="w-full h-full rounded-[10px] bg-slate-950 text-white font-mono text-xs font-black grid place-items-center group-hover:bg-transparent transition">AK</span>
+        </span>
+        <span class="font-mono font-bold text-sm sm:text-base tracking-tight">akash<span class="text-cyan-500">.ai</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300" aria-label="Primary">
+        <a href="#about" class="px-3 py-2 rounded-lg hover:bg-slate-200/60 dark:hover:bg-white/10 hover:text-cyan-500 transition">About</a>
+        <a href="#skills" class="px-3 py-2 rounded-lg hover:bg-slate-200/60 dark:hover:bg-white/10 hover:text-cyan-500 transition">Skills</a>
+        <a href="#experience" class="px-3 py-2 rounded-lg hover:bg-slate-200/60 dark:hover:bg-white/10 hover:text-cyan-500 transition">Experience</a>
+        <a href="#projects" class="px-3 py-2 rounded-lg hover:bg-slate-200/60 dark:hover:bg-white/10 hover:text-cyan-500 transition">Projects</a>
+        <a href="#achievements" class="px-3 py-2 rounded-lg hover:bg-slate-200/60 dark:hover:bg-white/10 hover:text-cyan-500 transition">Coding</a>
+        <a href="#certifications" class="px-3 py-2 rounded-lg hover:bg-slate-200/60 dark:hover:bg-white/10 hover:text-cyan-500 transition">Certs</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="open-terminal-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-white/15 bg-white/80 dark:bg-white/5 text-xs font-mono font-semibold hover:border-cyan-400 hover:shadow-md hover:shadow-cyan-500/15 transition" title="Open Cyber Terminal (Ctrl+K)">
+          <i data-lucide="terminal" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span class="hidden sm:inline">CLI</span>
+          <kbd class="hidden lg:inline px-1.5 py-0.5 text-[10px] rounded bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300">Ctrl+K</kbd>
+        </button>
+
+        <button id="print-resume-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-white/15 bg-white/80 dark:bg-white/5 text-xs font-semibold hover:border-indigo-400 transition" title="Export ATS PDF">
+          <i data-lucide="file-down" class="w-3.5 h-3.5 text-indigo-400"></i>
+          <span>ATS PDF</span>
+        </button>
+
+        <button id="theme-toggle-btn" type="button" class="w-9 h-9 rounded-xl border border-slate-300 dark:border-white/15 bg-white/80 dark:bg-white/5 grid place-items-center hover:border-cyan-400 transition" aria-label="Toggle Theme">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-indigo-600"></i>
+        </button>
+
+        <button id="mobile-menu-btn" type="button" class="md:hidden w-9 h-9 rounded-xl border border-slate-300 dark:border-white/15 bg-white/80 dark:bg-white/5 grid place-items-center" aria-label="Toggle Menu">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-nav-drawer" class="hidden md:hidden border-t border-slate-200 dark:border-white/10 bg-white/95 dark:bg-[#070B16]/95 backdrop-blur-xl px-4 py-3">
+      <div class="grid grid-cols-2 gap-2 text-sm font-semibold">
+        <a href="#about" class="mobile-nav-link px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5">About</a>
+        <a href="#skills" class="mobile-nav-link px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5">Skills</a>
+        <a href="#experience" class="mobile-nav-link px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5">Experience</a>
+        <a href="#projects" class="mobile-nav-link px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5">Projects</a>
+        <a href="#achievements" class="mobile-nav-link px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5">Coding</a>
+        <a href="#certifications" class="mobile-nav-link px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5">Certs</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+    <!-- 3D WebGL Hero Section -->
+    <section id="hero" class="relative pt-12 pb-16 sm:pt-18 sm:pb-24 overflow-hidden">
+      <div id="three-bg" aria-hidden="true"></div>
+
+      <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <!-- Left Hero Copy -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shadow-lg shadow-emerald-500/5">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              </span>
+              AVAILABLE FOR SWE • AI/LLM SECURITY • SOC • CLOUD ROLES
+            </div>
+
+            <div>
+              <p class="text-xs font-mono uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400 mb-2">Nagpur, India • B.Tech Artificial Intelligence</p>
+              <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.05]">
+                <span class="hero-gradient">Akash Karri</span>
+              </h1>
+              <div class="mt-3 text-lg sm:text-xl font-mono font-semibold text-slate-700 dark:text-cyan-300 min-h-[1.8rem]">
+                <span class="text-slate-400">&gt;_ </span><span id="typed-role">AI &amp; LLM Security Engineer</span><span class="blink-caret"></span>
+              </div>
+            </div>
+
+            <p id="hero-lens-summary" class="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+              Engineering resilient AI/LLM guardrails, real-time Kafka + Spark streaming pipelines, gVisor agent sandboxes, and low-level UART/NAND firmware reverse-engineering workflows.
+            </p>
+
+            <!-- Recruiter Focus Lens Switcher -->
+            <div class="no-print p-3.5 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] backdrop-blur-md">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Recruiter Focus Lens</span>
+                <span id="lens-indicator" class="text-[11px] font-mono text-cyan-600 dark:text-cyan-400">Showing Full Profile</span>
+              </div>
+              <div class="flex flex-wrap gap-2" id="role-lens-group" role="group" aria-label="Role Focus Lens">
+                <button type="button" data-lens="all" class="lens-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-md shadow-cyan-500/20">All Profile</button>
+                <button type="button" data-lens="ai" class="lens-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-white/15 hover:border-cyan-400 transition">AI / LLM Engineer</button>
+                <button type="button" data-lens="security" class="lens-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-white/15 hover:border-cyan-400 transition">Cybersecurity, SOC &amp; Firmware</button>
+                <button type="button" data-lens="backend" class="lens-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-white/15 hover:border-cyan-400 transition">Backend &amp; Cloud</button>
+              </div>
+            </div>
+
+            <!-- Primary CTA Row -->
+            <div class="flex flex-wrap items-center gap-3">
+              <a href="#projects" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-indigo-500 to-violet-600 text-white font-bold text-sm shadow-xl shadow-indigo-500/25 hover:scale-[1.02] transition">
+                <span>Explore Flagship Builds</span>
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </a>
+              <button type="button" id="open-ai-hero-btn" class="no-print inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-bold text-sm hover:bg-cyan-500/20 transition">
+                <i data-lucide="bot" class="w-4 h-4"></i>
+                <span>Ask Akash AI</span>
+              </button>
+              <button type="button" id="copy-email-btn" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-300 dark:border-white/15 bg-white/80 dark:bg-white/5 text-sm font-semibold hover:border-cyan-400 transition">
+                <i data-lucide="mail" class="w-4 h-4 text-cyan-500"></i>
+                <span>akashslife@gmail.com</span>
+              </button>
+              <button type="button" id="copy-phone-btn" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-300 dark:border-white/15 bg-white/80 dark:bg-white/5 text-sm font-semibold hover:border-emerald-400 transition">
+                <i data-lucide="phone" class="w-4 h-4 text-emerald-500"></i>
+                <span>+91-9763648764</span>
+              </button>
+            </div>
+
+            <!-- Verified Links Bar -->
+            <div class="flex flex-wrap items-center gap-4 pt-1 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">
+              <a href="https://github.com/akashslife" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-cyan-400 transition"><i data-lucide="github" class="w-4 h-4"></i> github.com/akashslife</a>
+              <a href="https://in.linkedin.com/in/akashslife" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-cyan-400 transition"><i data-lucide="linkedin" class="w-4 h-4"></i> LinkedIn</a>
+              <a href="https://leetcode.com/akashslife/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-amber-400 transition"><i data-lucide="code-2" class="w-4 h-4"></i> LeetCode (1,000+)</a>
+              <a href="https://codeforces.com/profile/akashslife" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-indigo-400 transition"><i data-lucide="trophy" class="w-4 h-4"></i> Codeforces</a>
+            </div>
+          </div>
+
+          <!-- Right Interactive Live Architecture Visualizer -->
+          <div class="lg:col-span-5">
+            <div class="neo-card rounded-3xl border border-slate-200 dark:border-white/15 bg-white/85 dark:bg-[#0A1020]/85 backdrop-blur-2xl p-5 sm:p-6 shadow-2xl shadow-indigo-950/30">
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-white/10">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span class="text-xs font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Live Architecture Blueprint</span>
+                </div>
+                <span class="text-[11px] font-mono text-cyan-500">interactive</span>
+              </div>
+
+              <!-- System Tabs -->
+              <div class="flex flex-wrap gap-1.5 mb-4 no-print" id="arch-tabs">
+                <button type="button" data-arch="guardrail" class="arch-tab px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-cyan-500 text-slate-950">GuardRail LLM</button>
+                <button type="button" data-arch="vaultmind" class="arch-tab px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:text-cyan-400">VaultMind RAG</button>
+                <button type="button" data-arch="sandbox" class="arch-tab px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:text-cyan-400">gVisor Sandbox</button>
+                <button type="button" data-arch="stream" class="arch-tab px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:text-cyan-400">Kafka Fraud</button>
+                <button type="button" data-arch="uart" class="arch-tab px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:text-cyan-400">UART Firmware</button>
+              </div>
+
+              <!-- Animated Pipeline Diagram -->
+              <div id="arch-stage" class="rounded-2xl p-4 bg-slate-950 text-slate-100 border border-white/10 space-y-3 font-mono text-xs"></div>
+
+              <!-- Bento KPI Strip -->
+              <div class="grid grid-cols-3 gap-2.5 mt-4">
+                <div class="rounded-xl p-3 bg-slate-100/90 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 text-center">
+                  <div class="text-xl font-black text-cyan-600 dark:text-cyan-400 counter" data-target="1000" data-suffix="+">1,000+</div>
+                  <div class="text-[10px] font-mono uppercase text-slate-500 mt-0.5">LeetCode</div>
+                </div>
+                <div class="rounded-xl p-3 bg-slate-100/90 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 text-center">
+                  <div class="text-xl font-black text-emerald-600 dark:text-emerald-400 counter" data-target="800" data-suffix="+">800+</div>
+                  <div class="text-[10px] font-mono uppercase text-slate-500 mt-0.5">Active Days</div>
+                </div>
+                <div class="rounded-xl p-3 bg-slate-100/90 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 text-center">
+                  <div class="text-xl font-black text-violet-600 dark:text-violet-400">7.05</div>
+                  <div class="text-[10px] font-mono uppercase text-slate-500 mt-0.5">B.Tech CGPA</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About & Education Bento -->
+    <section id="about" class="py-16 border-t border-slate-200/70 dark:border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 neo-card rounded-3xl border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#0A1020]/90 backdrop-blur-xl p-6 sm:p-8">
+            <span class="text-xs font-mono uppercase tracking-widest text-cyan-500 font-bold">01 // Profile Overview</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-2 mb-4 tracking-tight">Full-Spectrum AI, Security &amp; Systems Engineer</h2>
+            <p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+              B.Tech graduate in Artificial Intelligence with a strong foundation in <strong>Python, Java, C/C++, Data Structures &amp; Algorithms, Linux, and Cybersecurity</strong>. Gained practical engineering depth across backend development, hardware and firmware reverse engineering, AI/LLM security, cloud technologies, and security operations.
+            </p>
+            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+              Experienced with <strong>SOC L1 operations</strong> (security monitoring, log analysis, alert triage, incident identification), SIEM platforms (<strong>IBM QRadar, Splunk, Wazuh, ELK Stack</strong>), security tooling (<strong>Wireshark, Nmap, Burp Suite</strong>), DevOps (<strong>Docker, Kubernetes, Jenkins, Prometheus, Grafana</strong>), and embedded firmware tooling (<strong>UART, U-Boot, NAND Flash, Binwalk, Ghidra</strong>).
+            </p>
+          </div>
+
+          <div class="lg:col-span-5 neo-card rounded-3xl border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#0A1020]/90 backdrop-blur-xl p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-widest text-violet-500 font-bold">Education</span>
+              <h3 class="text-xl font-extrabold mt-2">B.Tech in Artificial Intelligence</h3>
+              <p class="text-sm font-medium text-slate-600 dark:text-slate-300 mt-1">G. H. Raisoni College of Engineering and Management, Nagpur</p>
+              <div class="flex flex-wrap gap-2 mt-3 text-xs font-mono">
+                <span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">2020 – 2024</span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">CGPA: 7.05</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300">Nagpur, Maharashtra</span>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-5 border-t border-slate-200 dark:border-white/10">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-2.5">Core Coursework</div>
+              <div class="flex flex-wrap gap-1.5 text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300">Data Structures &amp; Algorithms</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300">OOP</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300">Design &amp; Analysis of Algorithms</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300">Operating Systems</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300">Cyber Security</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300">Cloud Computing</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300">Software Engineering</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300">Machine Learning</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Skills Matrix -->
+    <section id="skills" class="py-16 border-t border-slate-200/70 dark:border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-cyan-500 font-bold">02 // Technical Stack</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1 tracking-tight">Interactive Skills Matrix</h2>
+          </div>
+          <div class="relative w-full sm:w-80 no-print">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="skill-search-input" type="search" placeholder="Instant filter (Kafka, QRadar, Ghidra...)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/15 bg-white/90 dark:bg-white/5 text-sm focus:outline-none focus:border-cyan-400" />
+          </div>
+        </div>
+        <div id="skills-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- Glowing Vertical Experience Timeline -->
+    <section id="experience" class="py-16 border-t border-slate-200/70 dark:border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+        <span class="text-xs font-mono uppercase tracking-widest text-cyan-500 font-bold">03 // Experience</span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-1 mb-8 tracking-tight">Career Timeline</h2>
+        <div class="relative pl-6 sm:pl-8 border-l-2 border-cyan-500/30 space-y-6" id="experience-list"></div>
+      </div>
+    </section>
+
+    <!-- 3D-Tilt Projects Showcase -->
+    <section id="projects" class="py-16 border-t border-slate-200/70 dark:border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-cyan-500 font-bold">04 // Flagship Builds</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1 tracking-tight">Featured Engineering Projects</h2>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print" id="project-filter-group">
+            <button type="button" data-filter="all" class="proj-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-indigo-600 text-white">All (5)</button>
+            <button type="button" data-filter="ai-sec" class="proj-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-white/15">AI &amp; LLM Security</button>
+            <button type="button" data-filter="data-rag" class="proj-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-white/15">Data &amp; RAG</button>
+            <button type="button" data-filter="firmware" class="proj-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-white/15">Firmware &amp; Hardware</button>
+          </div>
+        </div>
+        <div id="projects-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- Coding Achievements & Visual Chart -->
+    <section id="achievements" class="py-16 border-t border-slate-200/70 dark:border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+        <span class="text-xs font-mono uppercase tracking-widest text-cyan-500 font-bold">05 // Competitive Coding</span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-1 mb-8 tracking-tight">Achievements &amp; Problem Solving</h2>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-7 neo-card rounded-3xl border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#0A1020]/90 p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-base">DSA Problems Solved Across Platforms</h3>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">1,355+ total</span>
+            </div>
+            <div class="relative h-64">
+              <canvas id="coding-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 grid gap-4">
+            <div class="neo-card rounded-3xl border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#0A1020]/90 p-6">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase text-amber-500 font-bold">LeetCode Mastery</span>
+                <a href="https://leetcode.com/akashslife/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-cyan-500 hover:underline inline-flex items-center gap-1">Profile <i data-lucide="external-link" class="w-3 h-3"></i></a>
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Solved <strong>1,000+ DSA problems</strong> with a <strong>Top 1,500 Weekly Contest rank</strong> and earned the <strong>800+ Days Active Badge</strong> across Graphs, Trees, Dynamic Programming, and Complexity Analysis.
+              </p>
+            </div>
+
+            <div class="neo-card rounded-3xl border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#0A1020]/90 p-6">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase text-emerald-500 font-bold">Codeforces, GFG &amp; Hackathon</span>
+                <a href="https://codeforces.com/profile/akashslife" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-cyan-500 hover:underline inline-flex items-center gap-1">Codeforces <i data-lucide="external-link" class="w-3 h-3"></i></a>
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Solved <strong>55+ Codeforces</strong> and <strong>300+ GeeksforGeeks</strong> problems, and secured <strong>7th Rank</strong> in a college-level coding hackathon among <strong>166+ participants</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Certifications -->
+    <section id="certifications" class="py-16 border-t border-slate-200/70 dark:border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+        <span class="text-xs font-mono uppercase tracking-widest text-cyan-500 font-bold">06 // Credentials</span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-1 mb-8 tracking-tight">Certifications</h2>
+        <div id="certs-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- Closing Contact Banner -->
+    <section id="contact" class="py-16 border-t border-slate-200/70 dark:border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#090F22] via-[#131136] to-[#082026] text-white p-8 sm:p-12 border border-white/15 shadow-2xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+          <div class="max-w-2xl">
+            <span class="inline-block text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">Open for Opportunities</span>
+            <h2 class="text-2xl sm:text-4xl font-black tracking-tight">Let's build secure, scalable AI &amp; backend systems together.</h2>
+            <p class="mt-3 text-slate-300 text-sm sm:text-base">Connect via email, LinkedIn, or ask my built-in AI Resume Assistant anything about my stack and projects.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a href="mailto:akashslife@gmail.com" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-extrabold text-sm hover:opacity-95 transition">
+              <i data-lucide="send" class="w-4 h-4"></i> Email Akash
+            </a>
+            <a href="https://in.linkedin.com/in/akashslife" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 border border-white/20 text-white font-semibold text-sm hover:bg-white/20 transition">
+              <i data-lucide="linkedin" class="w-4 h-4"></i> LinkedIn
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-slate-200 dark:border-white/10 py-8 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span>© 2026 Akash Karri • Hosted on GitHub Pages</span>
+      <span class="font-mono">Nagpur, Maharashtra • +91-9763648764 • akashslife@gmail.com</span>
+    </div>
+  </footer>
+
+  <!-- Floating "Ask Akash AI" Resume Assistant -->
+  <button id="ai-chat-launcher" type="button" class="no-print fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-bold text-sm shadow-2xl shadow-cyan-500/30 hover:scale-105 transition" aria-label="Open Akash AI Resume Assistant">
+    <i data-lucide="sparkles" class="w-4 h-4"></i>
+    <span>Ask Akash AI</span>
+  </button>
+
+  <div id="ai-chat-drawer" class="hidden fixed bottom-20 right-5 z-50 w-[min(390px,calc(100vw-2.5rem))] rounded-3xl bg-white dark:bg-[#0B1222] border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden flex flex-col">
+    <div class="px-4 py-3.5 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-400/40 grid place-items-center text-cyan-300"><i data-lucide="bot" class="w-4 h-4"></i></span>
+        <div>
+          <div class="text-sm font-bold leading-tight">Akash AI Assistant</div>
+          <div class="text-[11px] font-mono text-emerald-300">Grounded on Akash's Resume</div>
+        </div>
+      </div>
+      <button id="ai-chat-close" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 grid place-items-center" aria-label="Close AI Assistant">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div id="ai-chat-messages" class="p-4 h-72 overflow-y-auto space-y-3 text-sm bg-slate-50 dark:bg-[#070B16]"></div>
+
+    <div class="px-3 py-2 border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1222] flex flex-wrap gap-1.5">
+      <button type="button" data-q="What are Akash's AI and LLM security projects?" class="ai-prompt-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-[11px] font-medium hover:text-cyan-500">LLM Security?</button>
+      <button type="button" data-q="Tell me about the UART firmware project" class="ai-prompt-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-[11px] font-medium hover:text-cyan-500">UART Firmware?</button>
+      <button type="button" data-q="What is his LeetCode and coding rank?" class="ai-prompt-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-[11px] font-medium hover:text-cyan-500">LeetCode Rank?</button>
+      <button type="button" data-q="How can I contact Akash?" class="ai-prompt-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-[11px] font-medium hover:text-cyan-500">Contact Info</button>
+    </div>
+
+    <form id="ai-chat-form" class="p-3 border-t border-slate-200 dark:border-white/10 flex gap-2 bg-white dark:bg-[#0B1222]">
+      <input id="ai-chat-input" type="text" placeholder="Ask about skills, projects, SOC, cloud..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 text-sm focus:outline-none focus:border-cyan-400" />
+      <button type="submit" class="px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs hover:bg-cyan-400 transition">Ask</button>
+    </form>
+  </div>
+
+  <!-- Project Deep-Dive Modal -->
+  <div id="project-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+    <div class="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#0B1222] border border-slate-200 dark:border-white/15 p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="pm-category" class="text-xs font-mono uppercase tracking-wider text-cyan-500 font-bold"></span>
+          <h3 id="pm-title" class="text-xl sm:text-2xl font-black mt-1"></h3>
+        </div>
+        <button id="pm-close" type="button" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-white/15 grid place-items-center hover:border-cyan-400" aria-label="Close modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="pm-tags" class="flex flex-wrap gap-1.5 mt-4"></div>
+      <ul id="pm-bullets" class="mt-5 space-y-2.5 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5"></ul>
+      <div class="mt-6 pt-5 border-t border-slate-200 dark:border-white/10 flex justify-end">
+        <a id="pm-github" href="https://github.com/akashslife" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-bold text-sm hover:opacity-95 transition">
+          <i data-lucide="github" class="w-4 h-4"></i> Open GitHub Repo
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Cyber-Terminal Modal -->
+  <div id="terminal-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="Interactive Cyber Terminal">
+    <div class="w-full max-w-3xl rounded-3xl bg-[#070B14] text-slate-100 border border-cyan-500/30 shadow-2xl shadow-cyan-950/50 overflow-hidden font-mono">
+      <div class="flex items-center justify-between px-4 py-3 bg-slate-900/90 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+          <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+          <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+          <span class="ml-2 text-xs text-cyan-300">akash@portfolio:~$</span>
+        </div>
+        <button id="term-close" type="button" class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded border border-white/15">ESC</button>
+      </div>
+      <div id="term-output" class="p-4 h-80 overflow-y-auto text-xs sm:text-sm space-y-2 leading-relaxed"></div>
+      <div class="px-4 py-2 border-t border-white/10 bg-slate-900/60 flex flex-wrap gap-1.5">
+        <button type="button" data-cmd="help" class="term-chip px-2 py-1 rounded bg-white/5 hover:bg-cyan-500/20 text-cyan-300 text-[11px]">help</button>
+        <button type="button" data-cmd="whoami" class="term-chip px-2 py-1 rounded bg-white/5 hover:bg-cyan-500/20 text-cyan-300 text-[11px]">whoami</button>
+        <button type="button" data-cmd="skills" class="term-chip px-2 py-1 rounded bg-white/5 hover:bg-cyan-500/20 text-cyan-300 text-[11px]">skills</button>
+        <button type="button" data-cmd="projects" class="term-chip px-2 py-1 rounded bg-white/5 hover:bg-cyan-500/20 text-cyan-300 text-[11px]">projects</button>
+        <button type="button" data-cmd="experience" class="term-chip px-2 py-1 rounded bg-white/5 hover:bg-cyan-500/20 text-cyan-300 text-[11px]">experience</button>
+        <button type="button" data-cmd="achievements" class="term-chip px-2 py-1 rounded bg-white/5 hover:bg-cyan-500/20 text-cyan-300 text-[11px]">achievements</button>
+        <button type="button" data-cmd="certs" class="term-chip px-2 py-1 rounded bg-white/5 hover:bg-cyan-500/20 text-cyan-300 text-[11px]">certs</button>
+        <button type="button" data-cmd="contact" class="term-chip px-2 py-1 rounded bg-white/5 hover:bg-cyan-500/20 text-cyan-300 text-[11px]">contact</button>
+        <button type="button" data-cmd="clear" class="term-chip px-2 py-1 rounded bg-white/5 hover:bg-rose-500/20 text-rose-300 text-[11px]">clear</button>
+      </div>
+      <form id="term-form" class="flex items-center gap-2 px-4 py-3 bg-slate-950 border-t border-white/10">
+        <span class="text-emerald-400 text-sm">$</span>
+        <input id="term-input" type="text" autocomplete="off" placeholder="Type command (whoami, projects, skills, contact...)" class="flex-1 bg-transparent text-sm text-slate-100 focus:outline-none" />
+        <button type="submit" class="px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 text-xs font-bold">Run</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-cyan-400 text-white dark:text-slate-950 text-sm font-bold shadow-2xl"></div>
+
+  <script>
+    (() => {
+      /* ==================== GROUNDED RESUME DATA ==================== */
+      const LENS_COPY = {
+        all: 'Engineering resilient AI/LLM guardrails, real-time Kafka + Spark streaming pipelines, gVisor agent sandboxes, and low-level UART/NAND firmware reverse-engineering workflows.',
+        ai: 'AI Engineering focus: Building Retrieval-Augmented Generation (RAG) assistants (<2s query latency), LangGraph multi-agent sandboxes, FAISS/ChromaDB vector retrieval, and OWASP LLM Top-10 guardrails.',
+        security: 'Cybersecurity & Hardware focus: Hands-on with SOC L1 operations, SIEM (IBM QRadar, Splunk, Wazuh, ELK Stack), Wireshark/Nmap/Burp Suite, LLM Red Teaming, and UART/NAND Flash firmware extraction using Binwalk & Ghidra.',
+        backend: 'Backend & Cloud focus: Developing Python/FastAPI microservices, ERPNext enterprise modules, AWS (EC2, S3, Lambda, RDS), Docker/Kubernetes CI/CD pipelines, and Apache Kafka + Spark Streaming systems.'
+      };
+      const LENS_LABELS = {
+        all: 'Showing Full Profile',
+        ai: 'Highlighting AI & LLM Stack',
+        security: 'Highlighting Security, SOC & Firmware',
+        backend: 'Highlighting Backend & Cloud'
+      };
+
+      const ARCHITECTURES = {
+        guardrail: {
+          title: 'GuardRail LLM Security Pipeline',
+          badge: 'OWASP LLM Top-10',
+          nodes: ['User Prompt', 'FastAPI Input Guard', 'Rule + Encoded Detector', 'ChromaDB + LangChain', 'Safe LLM Response'],
+          metric: 'Blocks prompt injection, encoded payloads & role manipulation with full security event logging.',
+          url: 'https://github.com/akashslife/GuardRail-LLM-Security'
+        },
+        vaultmind: {
+          title: 'VaultMind Enterprise RAG Engine',
+          badge: '< 2s Query Latency',
+          nodes: ['AWS S3 Docs', 'Apache Kafka Trigger', 'MiniLM-L6-v2 (128-tok)', 'ChromaDB Cosine Search', 'Citation Guardrail'],
+          metric: 'Benchmarked on 200 Q&A pairs (128-token chunks, 32-token overlap) with confidence warnings.',
+          url: 'https://github.com/akashslife/VaultMind-RAG'
+        },
+        sandbox: {
+          title: 'SentinelAGI Multi-Agent Sandbox',
+          badge: 'gVisor Isolation',
+          nodes: ['LangGraph Orchestrator', 'FastAPI Policy Gate', 'Docker + gVisor Kernel', 'Redis Telemetry', 'Audited Tool Output'],
+          metric: 'Isolates untrusted AI agent execution inside gVisor containers with live Redis activity auditing.',
+          url: 'https://github.com/akashslife/SentinelAGI-Sandbox'
+        },
+        stream: {
+          title: 'StreamSentinel Fraud Detection',
+          badge: 'Real-Time Streaming',
+          nodes: ['Tx Stream (Kafka/Kinesis)', 'Spark Streaming', 'Anomaly Detector', 'SQL Server Store', 'LangChain AI Explainer'],
+          metric: 'Detects transaction anomalies in real time and generates AI-backed alert explanations.',
+          url: 'https://github.com/akashslife/StreamSentinel'
+        },
+        uart: {
+          title: 'Jio-Fi JMR815 Firmware Extraction',
+          badge: 'Altair ALT3800 SoC',
+          nodes: ['JMR815 PCB Pins', 'UART Serial Console', 'U-Boot Shell', 'NAND Flash Dump', 'Binwalk / RootFS Audit'],
+          metric: 'Extracted bootloader, Linux kernel, and dual rootfs partitions directly from NAND flash.',
+          url: 'https://github.com/akashslife/JIO_JMR-815_Firmware_files'
+        }
+      };
+
+      const SKILLS = [
+        {
+          id: 'ai',
+          title: 'AI Engineering',
+          icon: 'cpu',
+          lenses: ['all', 'ai'],
+          items: ['Large Language Models (LLMs)', 'Prompt Engineering', 'AI Orchestration', 'Agentic AI', 'LangChain', 'LangGraph', 'RAG', 'OpenAI API', 'Anthropic Claude API', 'FAISS', 'ChromaDB', 'TensorFlow', 'PyTorch', 'Computer Vision']
+        },
+        {
+          id: 'security',
+          title: 'Cybersecurity, SOC & Firmware',
+          icon: 'shield-check',
+          lenses: ['all', 'security', 'ai'],
+          items: ['LLM Security', 'Agentic AI Security', 'Prompt Injection & Prevention', 'Jailbreak Mitigation', 'AI Red Teaming', 'Guardrails', 'Sandbox Isolation', 'MCP', 'Firmware Reverse Engineering', 'Binwalk', 'Ghidra', 'UART / U-Boot / NAND Flash', 'IBM QRadar', 'Splunk', 'Wazuh', 'ELK Stack', 'Wireshark', 'Nmap', 'Burp Suite']
+        },
+        {
+          id: 'cloud',
+          title: 'Cloud & Distributed Systems',
+          icon: 'cloud',
+          lenses: ['all', 'backend', 'security'],
+          items: ['AWS (EC2, S3, Lambda, RDS)', 'Azure', 'Docker', 'Kubernetes', 'Apache Kafka', 'Spark Streaming', 'Google (GCP-API, Colab)', 'Prometheus', 'Grafana']
+        },
+        {
+          id: 'languages',
+          title: 'Programming Languages',
+          icon: 'code',
+          lenses: ['all', 'ai', 'backend', 'security'],
+          items: ['Python', 'C/C++', 'Java', 'Bash script']
+        },
+        {
+          id: 'backend',
+          title: 'Backend & Databases',
+          icon: 'database',
+          lenses: ['all', 'backend', 'ai'],
+          items: ['FastAPI', 'Microservices', 'PostgreSQL', 'MySQL', 'MongoDB', 'Microsoft SQL Server', 'Snowflake', 'Redis']
+        },
+        {
+          id: 'tools',
+          title: 'Developer & DevOps Tools',
+          icon: 'wrench',
+          lenses: ['all', 'backend', 'security'],
+          items: ['Git', 'GitHub', 'Linux/Unix', 'VS Code', 'IntelliJ IDEA', 'Postman', 'Maven', 'JUnit', 'Jenkins']
+        }
+      ];
+
+      const EXPERIENCE = [
+        {
+          role: 'Micro-Finance Facilitator',
+          org: 'Shri Kartikaya Small Finance',
+          location: 'Ramtek, Maharashtra',
+          period: 'Jan 2025 – Present',
+          tag: 'Part-Time',
+          bullets: ['Working part-time facilitating small-scale personal business operations and client coordination.']
+        },
+        {
+          role: 'SDE Intern',
+          org: 'Indiba Business Solutions – IT',
+          location: 'Pune, India',
+          period: 'Jun 2023 – Dec 2023',
+          tag: 'Software Engineering',
+          bullets: [
+            'Developed ERPNext enterprise modules in Python using Object-Oriented Programming (OOP) principles.',
+            'Integrated Google APIs and automated backend workflows using AWS services.',
+            'Built a biometric attendance dashboard integrating the ACPL FM220 RD fingerprint device.',
+            'Improved deployment workflows using Docker, CI/CD, GitHub, and Jenkins with automated Linux server deployments.',
+            'Worked with AWS EC2, S3, RDS, and SQL databases while contributing to scalable backend development.'
+          ]
+        },
+        {
+          role: 'Public Relations Intern',
+          org: 'Suvidha Foundation',
+          location: 'Nagpur, India',
+          period: 'Feb 2022 – Mar 2022',
+          tag: 'Communications & Analytics',
+          bullets: ['Managed fundraising campaigns and stakeholder communications; increased community engagement through strategic digital marketing and data reporting analysis.']
+        }
+      ];
+
+      const PROJECTS = [
+        {
+          id: 'jiofi',
+          title: 'UART Jio-Fi JMR815 Firmware Extraction',
+          category: 'firmware',
+          categoryLabel: 'Firmware & Hardware',
+          lenses: ['all', 'security'],
+          url: 'https://github.com/akashslife/JIO_JMR-815_Firmware_files',
+          summary: 'Reverse-engineered Altair ALT3800 SoC on a JMR815 device via UART serial interface; extracted and analyzed bootloader, kernel, and dual rootfs from NAND flash.',
+          stack: ['Embedded Systems', 'UART', 'Linux Kernel', 'U-Boot', 'NAND Flash', 'Hardware Debugging', 'Binwalk'],
+          bullets: [
+            'Reverse-engineered Altair ALT3800 SoC on JMR815 device via UART serial interface.',
+            'Extracted and analyzed bootloader, Linux kernel, and dual rootfs partitions directly from NAND flash.',
+            'Demonstrated rare low-level hardware debugging and firmware extraction skills using Binwalk and serial tooling.'
+          ]
+        },
+        {
+          id: 'guardrail',
+          title: 'LLM Prompt Injection & Jailbreak Prevention Framework',
+          category: 'ai-sec',
+          categoryLabel: 'AI & LLM Security',
+          lenses: ['all', 'ai', 'security'],
+          url: 'https://github.com/akashslife/GuardRail-LLM-Security',
+          summary: 'Multi-layer LLM security framework aligned with OWASP LLM Top-10 to detect prompt injections, encoded payloads, and jailbreak attempts in real time.',
+          stack: ['Python', 'LangChain', 'FastAPI', 'OpenAI API', 'ChromaDB', 'OWASP LLM Top-10'],
+          bullets: [
+            'Built an LLM security framework to detect prompt injection and jailbreak attempts.',
+            'Implemented multiple input validation layers using FastAPI and LangChain.',
+            'Added rule-based detection for encoded prompts and role manipulation attacks.',
+            'Developed logging and monitoring for suspicious prompts and security events.',
+            'Applied OWASP LLM Top-10 guidelines while designing LLM security policies and guardrails.'
+          ]
+        },
+        {
+          id: 'streamsentinel',
+          title: 'Real-Time AI Fraud Detection Stream Sentinel Pipeline',
+          category: 'data-rag',
+          categoryLabel: 'Data & RAG',
+          lenses: ['all', 'ai', 'backend'],
+          url: 'https://github.com/akashslife/StreamSentinel',
+          summary: 'Real-time transaction streaming pipeline using Apache Kafka & Spark Streaming with anomaly detection, SQL Server storage, and LangChain AI alert explanations.',
+          stack: ['Apache Kafka', 'Spark Streaming', 'Python', 'LangChain', 'ChromaDB', 'SQL Server', 'AWS Kinesis'],
+          bullets: [
+            'Developed a real-time streaming pipeline using Apache Kafka and Spark Streaming for transaction event processing.',
+            'Processed transaction events and detected anomalies using statistical techniques.',
+            'Stored processed events in SQL Server and visualized fraud alerts through dashboards.',
+            'Generated AI-powered alert explanations using LangChain and ChromaDB to assist fraud analysis.'
+          ]
+        },
+        {
+          id: 'vaultmind',
+          title: 'Vault Mind RAG Powered Enterprise Knowledge Assistant',
+          category: 'data-rag',
+          categoryLabel: 'Data & RAG',
+          lenses: ['all', 'ai', 'backend'],
+          url: 'https://github.com/akashslife/VaultMind-RAG',
+          summary: 'Event-driven RAG assistant ingesting live documents via Kafka into ChromaDB, answering natural-language queries in under 2 seconds with hallucination guardrails.',
+          stack: ['LangChain', 'ChromaDB', 'FastAPI', 'Python', 'AWS S3', 'Apache Kafka', 'sentence-transformers', 'OpenAI API'],
+          bullets: [
+            'Ingests live documents via Kafka event triggers, embeds them into ChromaDB using sentence-transformers/all-MiniLM-L6-v2, and answers natural-language queries in under 2 seconds.',
+            'Implemented sentence-aware chunking (128-token chunks, 32-token overlap) on a 200-pair Q&A benchmark using cosine similarity retrieval.',
+            'Integrated output validation guardrails to detect hallucinated citations and inject confidence-score warnings when retrieved chunk similarity drops below a threshold.'
+          ]
+        },
+        {
+          id: 'sandbox',
+          title: 'AI Agent Sandbox (SentinelAGI)',
+          category: 'ai-sec',
+          categoryLabel: 'AI & LLM Security',
+          lenses: ['all', 'ai', 'security', 'backend'],
+          url: 'https://github.com/akashslife/SentinelAGI-Sandbox',
+          summary: 'Multi-agent LangGraph execution environment running AI agents inside gVisor-isolated Docker containers with Redis telemetry and unsafe-action enforcement.',
+          stack: ['Python', 'LangGraph', 'Docker', 'gVisor', 'FastAPI', 'Redis'],
+          bullets: [
+            'Built a multi-agent system using LangGraph to run AI agents in isolated Docker containers with gVisor.',
+            'Added runtime checks to identify unsafe actions and prevent agents from breaking security rules.',
+            'Used Redis to track agent activities, tool usage, and security events.',
+            'Created a safe, reproducible sandbox environment to test AI agents and their tasks.'
+          ]
+        }
+      ];
+
+      const CERTS = [
+        {
+          title: 'Entrepreneurship',
+          issuer: 'IIT Madras — Prof. C. Bhaktavatsala Rao (NPTEL)',
+          url: 'https://nptel.ac.in/noc/E_Certificate/NPTEL23MG74S84280078920083443'
+        },
+        { title: 'AWS Cloud Fundamentals & Generative AI Learning Path', issuer: 'AWS Training & Certification', url: null },
+        { title: 'End-to-End Machine Learning with TensorFlow on GCP', issuer: 'Google Cloud / Coursera', url: null },
+        { title: 'Google Data Analytics Professional Certificate', issuer: 'Coursera (SQL, Data Processing, Visualisation)', url: null },
+        { title: 'RPA Automation Anywhere 360', issuer: 'Enterprise Automation', url: null },
+        { title: 'Software Development Lifecycle (SDLC)', issuer: 'Academic + Practical Application', url: null }
+      ];
+
+      const state = { lens: 'all', projectFilter: 'all', skillSearch: '', arch: 'guardrail' };
+      const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      /* ==================== TOAST & CLIPBOARD ==================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.remove('translate-y-20', 'opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2400);
+      }
+
+      async function copyText(text, label) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast(`${label} copied: ${text}`);
+        } catch {
+          showToast(`${label}: ${text}`);
+        }
+      }
+
+      /* ==================== LIVE ARCHITECTURE VISUALIZER ==================== */
+      function renderArchitecture(key) {
+        state.arch = key;
+        const data = ARCHITECTURES[key];
+        const stage = document.getElementById('arch-stage');
+        if (!data || !stage) return;
+
+        document.querySelectorAll('.arch-tab').forEach((btn) => {
+          const active = btn.dataset.arch === key;
+          btn.className = active
+            ? 'arch-tab px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
+            : 'arch-tab px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:text-cyan-400';
+        });
+
+        stage.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-white">${esc(data.title)}</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">${esc(data.badge)}</span>
+          </div>
+          <div class="grid grid-cols-1 gap-2 py-1">
+            ${data.nodes
+              .map(
+                (n, i) => `
+              <div class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-md bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 grid place-items-center text-[10px] shrink-0">0${i + 1}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-200 flex-1">${esc(n)}</span>
+              </div>
+              ${i < data.nodes.length - 1 ? '<div class="flow-line ml-2.5 w-24"></div>' : ''}
+            `
+              )
+              .join('')}
+          </div>
+          <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+            <span>${esc(data.metric)}</span>
+            <a href="${esc(data.url)}" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline shrink-0">Repo ↗</a>
+          </div>
+        `;
+      }
+
+      document.querySelectorAll('.arch-tab').forEach((btn) => {
+        btn.addEventListener('click', () => renderArchitecture(btn.dataset.arch));
+      });
+
+      /* ==================== RENDER SECTIONS ==================== */
+      function renderSkills() {
+        const grid = document.getElementById('skills-grid');
+        const q = state.skillSearch.trim().toLowerCase();
+        const html = SKILLS.map((group) => {
+          const filtered = q ? group.items.filter((i) => i.toLowerCase().includes(q)) : group.items;
+          if (!filtered.length) return '';
+          const active = state.lens === 'all' || group.lenses.includes(state.lens);
+          return `
+            <div class="neo-card rounded-3xl border p-5 bg-white/90 dark:bg-[#0A1020]/90 backdrop-blur-xl transition ${
+              active ? 'border-slate-200 dark:border-white/10 opacity-100' : 'border-slate-200/40 dark:border-white/5 opacity-40'
+            }">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-500/25 text-cyan-600 dark:text-cyan-400 grid place-items-center">
+                    <i data-lucide="${group.icon}" class="w-4 h-4"></i>
+                  </div>
+                  <h3 class="font-extrabold text-sm sm:text-base">${esc(group.title)}</h3>
+                </div>
+                <span class="text-[11px] font-mono text-slate-400">${filtered.length}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${filtered
+                  .map(
+                    (s) =>
+                      `<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-white/10">${esc(s)}</span>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+        grid.innerHTML = html || '<p class="text-sm text-slate-500 col-span-full">No matching skills found.</p>';
+        if (window.lucide) lucide.createIcons();
+        bindTiltAndGlow();
+      }
+
+      function renderExperience() {
+        document.getElementById('experience-list').innerHTML = EXPERIENCE.map(
+          (exp) => `
+          <article class="relative neo-card rounded-3xl border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#0A1020]/90 backdrop-blur-xl p-6">
+            <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-4 h-4 rounded-full bg-cyan-400 ring-4 ring-slate-50 dark:ring-[#040711]"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-lg font-black">${esc(exp.role)}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25">${esc(exp.tag)}</span>
+                </div>
+                <p class="text-sm font-semibold text-cyan-600 dark:text-cyan-400 mt-0.5">${esc(exp.org)} <span class="text-slate-400 font-normal">• ${esc(exp.location)}</span></p>
+              </div>
+              <span class="text-xs font-mono px-3 py-1 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 w-fit">${esc(exp.period)}</span>
+            </div>
+            <ul class="space-y-1.5 text-sm text-slate-600 dark:text-slate-300 list-disc pl-5">
+              ${exp.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}
+            </ul>
+          </article>
+        `
+        ).join('');
+        bindTiltAndGlow();
+      }
+
+      function renderProjects() {
+        const grid = document.getElementById('projects-grid');
+        const visible = PROJECTS.filter((p) => {
+          const matchCat = state.projectFilter === 'all' || p.category === state.projectFilter;
+          const matchLens = state.lens === 'all' || p.lenses.includes(state.lens);
+          return matchCat && matchLens;
+        });
+
+        grid.innerHTML = visible.length
+          ? visible
+              .map(
+                (p) => `
+            <article class="neo-card tilt-card rounded-3xl border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#0A1020]/90 backdrop-blur-xl p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-bold">${esc(p.categoryLabel)}</span>
+                  <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-cyan-400 transition" aria-label="GitHub repo for ${esc(p.title)}">
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                  </a>
+                </div>
+                <h3 class="text-lg font-black leading-snug mb-2">${esc(p.title)}</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">${esc(p.summary)}</p>
+                <div class="flex flex-wrap gap-1.5 mb-5">
+                  ${p.stack.slice(0, 5).map((t) => `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">${esc(t)}</span>`).join('')}
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-4 border-t border-slate-200/80 dark:border-white/10">
+                <button type="button" data-open-project="${esc(p.id)}" class="text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:underline inline-flex items-center gap-1">
+                  Inspect Architecture <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </button>
+                <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-slate-500 hover:text-cyan-400 inline-flex items-center gap-1">
+                  <i data-lucide="github" class="w-3.5 h-3.5"></i> Source
+                </a>
+              </div>
+            </article>
+          `
+              )
+              .join('')
+          : '<p class="text-sm text-slate-500 col-span-full">No projects match this filter combination. Switch to "All" to see all 5 projects.</p>';
+
+        if (window.lucide) lucide.createIcons();
+        bindTiltAndGlow();
+        grid.querySelectorAll('[data-open-project]').forEach((btn) => {
+          btn.addEventListener('click', () => openProjectModal(btn.dataset.openProject));
+        });
+      }
+
+      function renderCerts() {
+        document.getElementById('certs-grid').innerHTML = CERTS.map(
+          (c) => `
+          <div class="neo-card rounded-3xl border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#0A1020]/90 p-5 flex flex-col justify-between">
+            <div>
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 grid place-items-center mb-3">
+                <i data-lucide="award" class="w-4 h-4"></i>
+              </div>
+              <h3 class="font-extrabold text-sm sm:text-base leading-snug">${esc(c.title)}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${esc(c.issuer)}</p>
+            </div>
+            ${
+              c.url
+                ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-1 text-xs font-bold text-cyan-500 hover:underline">Verify E-Certificate <i data-lucide="external-link" class="w-3 h-3"></i></a>`
+                : `<span class="mt-4 text-[11px] font-mono text-slate-400">Verified Credential</span>`
+            }
+          </div>
+        `
+        ).join('');
+        if (window.lucide) lucide.createIcons();
+        bindTiltAndGlow();
+      }
+
+      /* ==================== PROJECT MODAL ==================== */
+      const projectModal = document.getElementById('project-modal');
+      function openProjectModal(id) {
+        const p = PROJECTS.find((item) => item.id === id);
+        if (!p) return;
+        document.getElementById('pm-category').textContent = p.categoryLabel;
+        document.getElementById('pm-title').textContent = p.title;
+        document.getElementById('pm-tags').innerHTML = p.stack
+          .map((t) => `<span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200">${esc(t)}</span>`)
+          .join('');
+        document.getElementById('pm-bullets').innerHTML = p.bullets.map((b) => `<li>${esc(b)}</li>`).join('');
+        document.getElementById('pm-github').href = p.url;
+        projectModal.classList.remove('hidden');
+      }
+      document.getElementById('pm-close').addEventListener('click', () => projectModal.classList.add('hidden'));
+      projectModal.addEventListener('click', (e) => {
+        if (e.target === projectModal) projectModal.classList.add('hidden');
+      });
+
+      /* ==================== ASK AKASH AI ASSISTANT ==================== */
+      const chatDrawer = document.getElementById('ai-chat-drawer');
+      const chatMsgs = document.getElementById('ai-chat-messages');
+      const chatInput = document.getElementById('ai-chat-input');
+
+      function addChatBubble(text, sender = 'bot') {
+        const div = document.createElement('div');
+        div.className = sender === 'user'
+          ? 'ml-auto max-w-[85%] rounded-2xl rounded-br-sm px-3.5 py-2.5 bg-gradient-to-r from-cyan-500 to-indigo-600 text-white text-xs sm:text-sm'
+          : 'mr-auto max-w-[90%] rounded-2xl rounded-bl-sm px-3.5 py-2.5 bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 text-xs sm:text-sm leading-relaxed';
+        div.innerHTML = text;
+        chatMsgs.appendChild(div);
+        chatMsgs.scrollTop = chatMsgs.scrollHeight;
+      }
+
+      function answerResumeQuery(q) {
+        const s = q.toLowerCase();
+        if (s.includes('firmware') || s.includes('uart') || s.includes('jio') || s.includes('hardware') || s.includes('ghidra')) {
+          return 'Akash reverse-engineered the <strong>Altair ALT3800 SoC</strong> on a <strong>Jio-Fi JMR815</strong> via UART serial interface, extracting the bootloader (U-Boot), Linux kernel, and dual rootfs from NAND flash using Binwalk. Repo: <a class="text-cyan-500 underline" target="_blank" rel="noopener noreferrer" href="https://github.com/akashslife/JIO_JMR-815_Firmware_files">JIO_JMR-815_Firmware_files</a>.';
+        }
+        if (s.includes('llm') || s.includes('security') || s.includes('jailbreak') || s.includes('sandbox') || s.includes('soc') || s.includes('siem')) {
+          return 'Akash built two flagship AI security systems: <strong>GuardRail-LLM-Security</strong> (OWASP LLM Top-10 prompt injection &amp; jailbreak prevention in FastAPI + LangChain) and <strong>SentinelAGI-Sandbox</strong> (LangGraph agents isolated in Docker + gVisor with Redis telemetry). He is also familiar with SOC L1 operations and SIEM tools (QRadar, Splunk, Wazuh, ELK).';
+        }
+        if (s.includes('rag') || s.includes('vault') || s.includes('kafka') || s.includes('fraud') || s.includes('spark')) {
+          return 'Akash engineered <strong>VaultMind-RAG</strong> (Kafka-triggered ChromaDB RAG assistant answering in &lt;2s with hallucination citation guardrails) and <strong>StreamSentinel</strong> (Apache Kafka + Spark Streaming real-time fraud anomaly detection with LangChain alert explanations).';
+        }
+        if (s.includes('leetcode') || s.includes('codeforces') || s.includes('dsa') || s.includes('rank') || s.includes('hackathon')) {
+          return 'Akash has solved <strong>1,000+ DSA problems on LeetCode</strong> (Top 1,500 Weekly Contest rank, 800+ Days Active Badge), <strong>300+ on GeeksforGeeks</strong>, <strong>55+ on Codeforces</strong>, and placed <strong>7th out of 166+</strong> in a college coding hackathon.';
+        }
+        if (s.includes('experience') || s.includes('intern') || s.includes('indiba') || s.includes('work')) {
+          return 'Akash worked as an <strong>SDE Intern at Indiba Business Solutions (Pune, Jun–Dec 2023)</strong> building Python/ERPNext modules, ACPL FM220 biometric attendance dashboards, and AWS/Docker/Jenkins CI/CD pipelines. He also serves part-time as a <strong>Micro-Finance Facilitator</strong> (Jan 2025–Present) and interned at <strong>Suvidha Foundation</strong>.';
+        }
+        if (s.includes('contact') || s.includes('email') || s.includes('phone') || s.includes('hire') || s.includes('reach')) {
+          return 'You can reach Akash at <strong>akashslife@gmail.com</strong> or <strong>+91-9763648764</strong> (Nagpur, Maharashtra), or connect on <a class="text-cyan-500 underline" target="_blank" rel="noopener noreferrer" href="https://in.linkedin.com/in/akashslife">LinkedIn</a> and <a class="text-cyan-500 underline" target="_blank" rel="noopener noreferrer" href="https://github.com/akashslife">GitHub</a>.';
+        }
+        if (s.includes('education') || s.includes('cgpa') || s.includes('college') || s.includes('cert')) {
+          return 'Akash earned his <strong>B.Tech in Artificial Intelligence (2020–2024, CGPA 7.05)</strong> from G. H. Raisoni College of Engineering and Management, Nagpur, and holds 6 certifications across IIT Madras NPTEL, AWS Generative AI, Google Cloud TensorFlow, Google Data Analytics, and RPA 360.';
+        }
+        return 'Akash Karri is a B.Tech AI graduate specializing in <strong>AI/LLM Security, RAG &amp; Streaming Systems, Backend/Cloud (Python, FastAPI, AWS, Docker, Kafka), SOC L1/SIEM</strong>, and <strong>UART Firmware Reverse Engineering</strong>. Ask me about any specific project, his LeetCode stats, experience, or contact info!';
+      }
+
+      function openAiChat() {
+        chatDrawer.classList.remove('hidden');
+        if (!chatMsgs.children.length) {
+          addChatBubble('Hi! I am Akash\'s resume assistant. Ask me anything about his AI/LLM security builds, firmware extraction, SDE internship, or coding achievements.', 'bot');
+        }
+        setTimeout(() => chatInput.focus(), 60);
+      }
+
+      document.getElementById('ai-chat-launcher').addEventListener('click', () => {
+        if (chatDrawer.classList.contains('hidden')) openAiChat();
+        else chatDrawer.classList.add('hidden');
+      });
+      document.getElementById('open-ai-hero-btn').addEventListener('click', openAiChat);
+      document.getElementById('ai-chat-close').addEventListener('click', () => chatDrawer.classList.add('hidden'));
+
+      function handleAiQuestion(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        addChatBubble(esc(clean), 'user');
+        setTimeout(() => addChatBubble(answerResumeQuery(clean), 'bot'), 220);
+      }
+
+      document.getElementById('ai-chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleAiQuestion(chatInput.value);
+        chatInput.value = '';
+      });
+      document.querySelectorAll('.ai-prompt-chip').forEach((chip) => {
+        chip.addEventListener('click', () => handleAiQuestion(chip.dataset.q));
+      });
+
+      /* ==================== INTERACTIVE TERMINAL ==================== */
+      const termModal = document.getElementById('terminal-modal');
+      const termOut = document.getElementById('term-output');
+      const termInput = document.getElementById('term-input');
+
+      function printTerm(html) {
+        const div = document.createElement('div');
+        div.innerHTML = html;
+        termOut.appendChild(div);
+        termOut.scrollTop = termOut.scrollHeight;
+      }
+
+      function runCommand(raw) {
+        const cmd = raw.trim().toLowerCase();
+        if (!cmd) return;
+        printTerm(`<div class="text-slate-400"><span class="text-emerald-400">$</span> ${esc(raw)}</div>`);
+        if (cmd === 'clear') { termOut.innerHTML = ''; return; }
+        if (cmd === 'help') {
+          printTerm(`<div class="text-cyan-300">Commands: whoami | skills | projects | experience | achievements | certs | contact | theme | clear</div>`);
+        } else if (cmd === 'whoami') {
+          printTerm(`<div><strong class="text-white">Akash Karri</strong> — B.Tech AI (GHRCEM Nagpur, CGPA 7.05). AI/LLM Security, RAG Pipelines, Cloud/Backend Engineering, SOC L1 Operations &amp; UART Firmware Reverse Engineering.</div>`);
+        } else if (cmd === 'skills') {
+          printTerm(SKILLS.map((s) => `<div><span class="text-cyan-400">${esc(s.title)}:</span> ${esc(s.items.join(', '))}</div>`).join(''));
+        } else if (cmd === 'projects') {
+          printTerm(PROJECTS.map((p, i) => `<div><span class="text-emerald-400">[${i + 1}]</span> <strong class="text-white">${esc(p.title)}</strong> — <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">GitHub</a></div>`).join(''));
+        } else if (cmd === 'experience') {
+          printTerm(EXPERIENCE.map((e) => `<div><span class="text-indigo-400">${esc(e.period)}</span> | <strong class="text-white">${esc(e.role)}</strong> @ ${esc(e.org)}</div>`).join(''));
+        } else if (cmd === 'achievements') {
+          printTerm(`<div>• 1,000+ LeetCode solved (Top 1,500 Weekly Contest, 800+ Days Badge)<br/>• 300+ GeeksforGeeks &amp; 55+ Codeforces<br/>• 7th Rank in College Coding Hackathon (166+ participants)</div>`);
+        } else if (cmd === 'certs') {
+          printTerm(CERTS.map((c) => `<div>• ${esc(c.title)} — <span class="text-slate-400">${esc(c.issuer)}</span></div>`).join(''));
+        } else if (cmd === 'contact') {
+          printTerm(`<div>Email: <span class="text-cyan-300">akashslife@gmail.com</span> | Phone: <span class="text-emerald-300">+91-9763648764</span><br/>GitHub: github.com/akashslife | LinkedIn: in.linkedin.com/in/akashslife</div>`);
+        } else if (cmd === 'theme') {
+          toggleTheme();
+          printTerm(`<div class="text-amber-300">Theme switched!</div>`);
+        } else {
+          printTerm(`<div class="text-rose-400">Unknown command "${esc(cmd)}". Type "help".</div>`);
+        }
+      }
+
+      function openTerminal() {
+        termModal.classList.remove('hidden');
+        if (!termOut.children.length) {
+          printTerm(`<div class="text-cyan-400 font-bold">AKASH.AI INTERACTIVE RESUME SHELL v2.0</div><div class="text-slate-400">Type "help" or click any command chip below.</div>`);
+        }
+        setTimeout(() => termInput.focus(), 50);
+      }
+
+      document.getElementById('open-terminal-btn').addEventListener('click', openTerminal);
+      document.getElementById('term-close').addEventListener('click', () => termModal.classList.add('hidden'));
+      termModal.addEventListener('click', (e) => { if (e.target === termModal) termModal.classList.add('hidden'); });
+      document.getElementById('term-form').addEventListener('submit', (e) => { e.preventDefault(); runCommand(termInput.value); termInput.value = ''; });
+      document.querySelectorAll('.term-chip').forEach((c) => c.addEventListener('click', () => runCommand(c.dataset.cmd)));
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openTerminal(); }
+        else if (e.key === 'Escape') {
+          termModal.classList.add('hidden');
+          projectModal.classList.add('hidden');
+          chatDrawer.classList.add('hidden');
+        }
+      });
+
+      /* ==================== CHART.JS CODING STATS ==================== */
+      let codingChart = null;
+      function renderCodingChart() {
+        const ctx = document.getElementById('coding-chart');
+        if (!ctx || typeof Chart === 'undefined') return;
+        const isDark = document.documentElement.classList.contains('dark');
+        const textColor = isDark ? '#cbd5e1' : '#334155';
+        const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+        if (codingChart) codingChart.destroy();
+        codingChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['LeetCode', 'GeeksforGeeks', 'Codeforces'],
+            datasets: [{
+              label: 'Verified Problems Solved',
+              data: [1000, 300, 55],
+              backgroundColor: ['rgba(34,211,238,0.85)', 'rgba(16,185,129,0.85)', 'rgba(139,92,246,0.85)'],
+              borderRadius: 12,
+              maxBarThickness: 60
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: (c) => ` ${c.raw}+ problems solved` } }
+            },
+            scales: {
+              x: { ticks: { color: textColor, font: { family: 'JetBrains Mono', size: 12 } }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      /* ==================== THEME, LENS, FILTERS, 3D TILT ==================== */
+      function toggleTheme() {
+        document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('akash_theme_v2', document.documentElement.classList.contains('dark') ? 'dark' : 'light'); } catch {}
+        renderCodingChart();
+      }
+      try { if (localStorage.getItem('akash_theme_v2') === 'light') document.documentElement.classList.remove('dark'); } catch {}
+
+      document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
+      document.getElementById('print-resume-btn').addEventListener('click', () => window.print());
+      document.getElementById('copy-email-btn').addEventListener('click', () => copyText('akashslife@gmail.com', 'Email'));
+      document.getElementById('copy-phone-btn').addEventListener('click', () => copyText('+91-9763648764', 'Phone'));
+
+      const mobileDrawer = document.getElementById('mobile-nav-drawer');
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => mobileDrawer.classList.toggle('hidden'));
+      document.querySelectorAll('.mobile-nav-link').forEach((a) => a.addEventListener('click', () => mobileDrawer.classList.add('hidden')));
+
+      document.querySelectorAll('.lens-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.lens = btn.dataset.lens;
+          document.querySelectorAll('.lens-btn').forEach((b) => {
+            const active = b.dataset.lens === state.lens;
+            b.className = active
+              ? 'lens-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-md shadow-cyan-500/20'
+              : 'lens-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-white/15 hover:border-cyan-400 transition';
+          });
+          document.getElementById('hero-lens-summary').textContent = LENS_COPY[state.lens];
+          document.getElementById('lens-indicator').textContent = LENS_LABELS[state.lens];
+          renderSkills();
+          renderProjects();
+        });
+      });
+
+      document.querySelectorAll('.proj-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.projectFilter = btn.dataset.filter;
+          document.querySelectorAll('.proj-filter-btn').forEach((b) => {
+            const active = b.dataset.filter === state.projectFilter;
+            b.className = active
+              ? 'proj-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-indigo-600 text-white'
+              : 'proj-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-white/15';
+          });
+          renderProjects();
+        });
+      });
+
+      document.getElementById('skill-search-input').addEventListener('input', (e) => {
+        state.skillSearch = e.target.value;
+        renderSkills();
+      });
+
+      function bindTiltAndGlow() {
+        document.querySelectorAll('.neo-card').forEach((card) => {
+          card.onmousemove = (e) => {
+            const r = card.getBoundingClientRect();
+            const x = e.clientX - r.left;
+            const y = e.clientY - r.top;
+            card.style.setProperty('--gx', `${x}px`);
+            card.style.setProperty('--gy', `${y}px`);
+            if (card.classList.contains('tilt-card')) {
+              const rx = ((y / r.height) - 0.5) * -7;
+              const ry = ((x / r.width) - 0.5) * 7;
+              card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+            }
+          };
+          card.onmouseleave = () => {
+            if (card.classList.contains('tilt-card')) {
+              card.style.transform = '';
+            }
+          };
+        });
+      }
+
+      /* ==================== TYPING EFFECT & SCROLL REVEAL ==================== */
+      const roles = ['AI & LLM Security Engineer', 'Backend & Cloud Systems Developer', 'SOC L1 & Firmware Reverse Engineer', '1,000+ LeetCode Problem Solver'];
+      let rIdx = 0, cIdx = 0, deleting = false;
+      const typedEl = document.getElementById('typed-role');
+      function tickType() {
+        const w = roles[rIdx];
+        if (!deleting) {
+          cIdx++;
+          typedEl.textContent = w.slice(0, cIdx);
+          if (cIdx === w.length) { deleting = true; setTimeout(tickType, 1800); return; }
+        } else {
+          cIdx--;
+          typedEl.textContent = w.slice(0, cIdx);
+          if (cIdx === 0) { deleting = false; rIdx = (rIdx + 1) % roles.length; }
+        }
+        setTimeout(tickType, deleting ? 34 : 64);
+      }
+      setTimeout(tickType, 1100);
+
+      const progressBar = document.getElementById('scroll-progress');
+      window.addEventListener('scroll', () => {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        progressBar.style.width = `${h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0}%`;
+      }, { passive: true });
+
+      const revealObs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) { en.target.classList.add('visible'); revealObs.unobserve(en.target); }
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.reveal').forEach((el) => revealObs.observe(el));
+
+      /* ==================== THREE.JS 3D NEURAL CORE HERO ==================== */
+      function initThreeHero() {
+        const container = document.getElementById('three-bg');
+        if (!container || typeof THREE === 'undefined') return;
+        try {
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(55, container.clientWidth / container.clientHeight, 0.1, 100);
+          camera.position.z = 5.5;
+
+          const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(container.clientWidth, container.clientHeight);
+          container.appendChild(renderer.domElement);
+
+          // Wireframe Neural Icosahedron
+          const coreGeo = new THREE.IcosahedronGeometry(1.65, 1);
+          const coreMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: 0.22 });
+          const core = new THREE.Mesh(coreGeo, coreMat);
+          core.position.set(1.8, 0.1, -0.5);
+          scene.add(core);
+
+          // Orbiting Torus Ring
+          const ringGeo = new THREE.TorusGeometry(2.35, 0.015, 16, 100);
+          const ringMat = new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.35 });
+          const ring = new THREE.Mesh(ringGeo, ringMat);
+          ring.position.set(1.8, 0.1, -0.5);
+          ring.rotation.x = 1.15;
+          scene.add(ring);
+
+          // Floating Starfield Particles
+          const pCount = 260;
+          const positions = new Float32Array(pCount * 3);
+          for (let i = 0; i < pCount * 3; i++) {
+            positions[i] = (Math.random() - 0.5) * 14;
+          }
+          const pGeo = new THREE.BufferGeometry();
+          pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          const pMat = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.035, transparent: true, opacity: 0.55 });
+          const particles = new THREE.Points(pGeo, pMat);
+          scene.add(particles);
+
+          let mx = 0, my = 0;
+          window.addEventListener('mousemove', (e) => {
+            mx = (e.clientX / window.innerWidth - 0.5) * 0.6;
+            my = (e.clientY / window.innerHeight - 0.5) * 0.6;
+          }, { passive: true });
+
+          window.addEventListener('resize', () => {
+            if (!container.clientWidth || !container.clientHeight) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+          });
+
+          let rafThree = null;
+          function animate() {
+            rafThree = requestAnimationFrame(animate);
+            core.rotation.y += 0.004;
+            core.rotation.x += 0.002;
+            ring.rotation.z -= 0.003;
+            particles.rotation.y += 0.0008;
+            camera.position.x += (mx - camera.position.x) * 0.03;
+            camera.position.y += (-my - camera.position.y) * 0.03;
+            camera.lookAt(0, 0, 0);
+            renderer.render(scene, camera);
+          }
+          if (rafThree) cancelAnimationFrame(rafThree);
+          animate();
+        } catch {}
+      }
+
+      /* ==================== INIT ==================== */
+      renderArchitecture('guardrail');
+      renderSkills();
+      renderExperience();
+      renderProjects();
+      renderCerts();
+      renderCodingChart();
+      initThreeHero();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
